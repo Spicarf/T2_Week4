@@ -1,7 +1,12 @@
+#Nama : Raffi Fatthoni
+#NIM  : F1D02310133
+#Kelas: C
+
+
 import sys
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout,
-    QLineEdit, QPushButton, QComboBox, QLabel
+    QLineEdit, QPushButton, QComboBox, QLabel, QMessageBox
 )
 from PySide6.QtCore import Qt
 
@@ -10,166 +15,246 @@ class Calculator(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("Kalkulator Sederhana")
-        self.setFixedSize(320, 350)
+        self.setWindowTitle("Kalkulator Mini")
+        self.setFixedSize(360, 420)
 
         # STYLE
         self.setStyleSheet("""
             QWidget {
-                background-color: white;
+                background-color: #e9eef3;  /* abu kebiruan biar beda dari putih */
+                font-family: Arial;
+            }
+
+            QLabel {
+                color: #2c3e50;
+                font-size: 13px;
             }
 
             QLineEdit {
+                background-color: #ffffff;
                 color: black;
-                background-color: #f5f5f5;
-                border: 1px solid #ccc;
-                border-radius: 6px;
-                padding: 6px;
+                border: 2px solid #bfc9d1;
+                border-radius: 8px;
+                padding: 8px;
             }
 
-            QLineEdit::placeholder {
-                color: #666;
+            QLineEdit:focus {
+                border: 2px solid #3498db;
+            }
+
+            QLineEdit[valid="false"] {
+                border: 2px solid #e74c3c;
+                background-color: #fdecea;
             }
 
             QComboBox {
+                background-color: #ffffff;
                 color: black;
-                background-color: #f5f5f5;
-                border: 1px solid #ccc;
-                border-radius: 6px;
+                border: 2px solid #bfc9d1;
+                border-radius: 8px;
                 padding: 6px;
             }
 
-            QPushButton {
-                border-radius: 6px;
-                padding: 8px;
-                font-size: 14px;
+            QLabel#error {
+                color: #e74c3c;
+                font-size: 11px;
             }
 
-            QPushButton#equal {
-                background-color: gray;
+            QPushButton {
+                border-radius: 8px;
+                padding: 10px;
+                font-weight: bold;
+            }
+
+            QPushButton#hitung {
+                background-color: #3498db;
                 color: white;
+            }
+
+            QPushButton#hitung:hover {
+                background-color: #2980b9;
+            }
+
+            QPushButton#hitung:disabled {
+                background-color: #bdc3c7;
+                color: #7f8c8d;
             }
 
             QPushButton#reset {
-                background-color: red;
+                background-color: #e74c3c;
                 color: white;
             }
 
+            QPushButton#reset:hover {
+                background-color: #c0392b;
+            }
+
             QLabel#result {
-                background-color: #eeeeee;
+                background-color: #dfe6e9;
                 color: black;
-                border: 1px solid #ccc;
-                border-radius: 6px;
-                padding: 10px;
+                border-radius: 8px;
+                padding: 12px;
                 font-size: 14px;
+            }
+
+            QLabel#footer {
+                color: #7f8c8d;
+                font-size: 10px;
             }
         """)
 
-        main_layout = QVBoxLayout()
+        layout = QVBoxLayout()
 
-        # Input angka pertama
+        # Title
+        title = QLabel("Kalkulator")
+        title.setObjectName("title")
+        layout.addWidget(title)
+
+        # Input 1
+        layout.addWidget(QLabel("Angka Pertama"))
         self.input1 = QLineEdit()
-        self.input1.setPlaceholderText("Masukkan angka pertama")
-        main_layout.addWidget(self.input1)
-
-        # Pilihan operasi
-        self.operation = QComboBox()
-        self.operation.addItems(["+", "-", "×", "÷"])
-        main_layout.addWidget(self.operation)
-
-        # Input angka kedua
-        self.input2 = QLineEdit()
-        self.input2.setPlaceholderText("Masukkan angka kedua")
-        main_layout.addWidget(self.input2)
-
-        # Tombol layout
-        button_layout = QHBoxLayout()
-
-        self.btn_equal = QPushButton("=")
-        self.btn_equal.setObjectName("equal")
-
-        self.btn_reset = QPushButton("Reset")
-        self.btn_reset.setObjectName("reset")
-
-        button_layout.addWidget(self.btn_equal, 7)
-        button_layout.addSpacing(5)
-        button_layout.addWidget(self.btn_reset, 3)
-
-        main_layout.addLayout(button_layout)
-
-        # Hasil
-        self.result_label = QLabel("Hasil akan muncul di sini")
-        self.result_label.setObjectName("result")
-        self.result_label.setWordWrap(True)
-        self.result_label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
-        self.result_label.setMinimumHeight(10)
-
-        main_layout.addWidget(self.result_label)
-
-        self.setLayout(main_layout)
-
-        # Event
-        self.btn_equal.clicked.connect(self.calculate)
-        self.btn_reset.clicked.connect(self.reset)
-
-    def calculate(self):
-        text1 = self.input1.text().strip()
-        text2 = self.input2.text().strip()
-
-        # Validasi kosong
-        if not text1 and not text2:
-            self.result_label.setText("Mohon masukkan angka pertama dan kedua")
-            return
-
-        if not text1:
-            self.result_label.setText("Mohon masukkan angka pertama")
-            return
-
-        if not text2:
-            self.result_label.setText("Mohon masukkan angka kedua")
-            return
-
-        # Validasi angka
-        try:
-            num1 = float(text1)
-        except ValueError:
-            self.result_label.setText("Angka pertama tidak valid.\nMohon masukkan angka.")
-            return
-
-        try:
-            num2 = float(text2)
-        except ValueError:
-            self.result_label.setText("Angka kedua tidak valid.\nMohon masukkan angka.")
-            return
+        self.input1.setPlaceholderText("Contoh: 10")
+        layout.addWidget(self.input1)
 
         # Operasi
-        op = self.operation.currentText()
+        layout.addWidget(QLabel("Operasi"))
+        self.operation = QComboBox()
+        self.operation.addItems(["+ Tambah", "- Kurang", "× Kali", "÷ Bagi"])
+        layout.addWidget(self.operation)
+
+        # Input 2
+        layout.addWidget(QLabel("Angka Kedua"))
+        self.input2 = QLineEdit()
+        self.input2.setPlaceholderText("Contoh: 5")
+        layout.addWidget(self.input2)
+
+        # Error label
+        self.error_label = QLabel("")
+        self.error_label.setObjectName("error")
+        layout.addWidget(self.error_label)
+
+        # Tombol
+        btn_layout = QHBoxLayout()
+
+        self.btn_hitung = QPushButton("Hitung [Enter]")
+        self.btn_hitung.setObjectName("hitung")
+        self.btn_hitung.setEnabled(False)
+
+        self.btn_reset = QPushButton("Reset [Esc]")
+        self.btn_reset.setObjectName("reset")
+
+        btn_layout.addWidget(self.btn_hitung, 7)
+        btn_layout.addWidget(self.btn_reset, 3)
+
+        layout.addLayout(btn_layout)
+
+        # Hasil
+        self.result_label = QLabel("Hasil: -")
+        self.result_label.setObjectName("result")
+        self.result_label.setWordWrap(True)
+        layout.addWidget(self.result_label)
+
+        # Footer (biar beda dari contoh)
+        self.footer = QLabel("Status: Menunggu input...")
+        self.footer.setObjectName("footer")
+        layout.addWidget(self.footer)
+
+        self.setLayout(layout)
+
+        # EVENT
+        self.input1.textChanged.connect(self.validate)
+        self.input2.textChanged.connect(self.validate)
+        self.btn_hitung.clicked.connect(self.calculate)
+        self.btn_reset.clicked.connect(self.reset)
+
+    def is_number(self, text):
+        try:
+            float(text)
+            return True
+        except:
+            return False
+
+    def validate(self):
+        t1 = self.input1.text()
+        t2 = self.input2.text()
+
+        v1 = self.is_number(t1)
+        v2 = self.is_number(t2)
+
+        self.set_valid(self.input1, v1 or not t1)
+        self.set_valid(self.input2, v2 or not t2)
+
+        if not t1 or not t2:
+            self.error_label.setText("⚠ Lengkapi kedua input")
+        elif not v1 and not v2:
+            self.error_label.setText("⚠ Kedua input bukan angka")
+        elif not v1:
+            self.error_label.setText("⚠ Angka pertama bukan angka")
+        elif not v2:
+            self.error_label.setText("⚠ Angka kedua bukan angka")
+        else:
+            self.error_label.setText("")
+
+        self.btn_hitung.setEnabled(v1 and v2)
+
+    def set_valid(self, widget, valid):
+        widget.setProperty("valid", valid)
+        widget.style().unpolish(widget)
+        widget.style().polish(widget)
+
+    def calculate(self):
+        num1 = float(self.input1.text())
+        num2 = float(self.input2.text())
+        op = self.operation.currentIndex()
 
         try:
-            if op == "+":
+            if op == 0:
                 result = num1 + num2
-            elif op == "-":
+            elif op == 1:
                 result = num1 - num2
-            elif op == "×":
+            elif op == 2:
                 result = num1 * num2
-            elif op == "÷":
+            elif op == 3:
                 if num2 == 0:
-                    self.result_label.setText("Error: Tidak bisa dibagi dengan nol")
+                    self.result_label.setText("Error: tidak bisa bagi nol")
                     return
                 result = num1 / num2
 
-            if int(result) == result:
-                    result = int(result)
+            if isinstance(result, float) and result.is_integer():
+                result = int(result)
 
             self.result_label.setText(f"Hasil: {result}")
+            self.footer.setText("Status: Perhitungan berhasil")
 
-        except Exception:
-            self.result_label.setText("Terjadi kesalahan saat perhitungan")
+        except:
+            self.result_label.setText("Terjadi error")
+            self.footer.setText("Status: Error")
 
     def reset(self):
         self.input1.clear()
         self.input2.clear()
-        self.result_label.setText("Hasil akan muncul di sini")
+        self.result_label.setText("Hasil: -")
+        self.footer.setText("Status: Reset berhasil")
+        self.btn_hitung.setEnabled(False)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+            if self.btn_hitung.isEnabled():
+                self.calculate()
+        elif event.key() == Qt.Key_Escape:
+            self.reset()
+
+    def closeEvent(self, event):
+        reply = QMessageBox.question(
+            self,
+            "Keluar",
+            "Yakin ingin keluar?",
+            QMessageBox.Yes | QMessageBox.No
+        )
+        if reply == QMessageBox.Yes:
+            event.accept()
+        else:
+            event.ignore()
 
 
 if __name__ == "__main__":
